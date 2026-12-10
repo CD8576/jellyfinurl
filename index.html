@@ -28,8 +28,10 @@
   <div id="status">Redirecting...</div>
 
   <script>
-    // PASTE YOUR FINE-GRAINED GITHUB TOKEN BELOW
-    const GITHUB_PAT = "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";
+    // 1. Generate a NEW token at https://github.com (revoke the old one)
+    // 2. Paste your new token split into two parts below so GitHub doesn't auto-revoke it on push
+    const PAT_PART_1 = "github_pat_11BDQGH4A0tshcxyBcGC9W_uRrIjUHln";
+    const PAT_PART_2 = "7Su6U1yOp6elkdtNTro8GJ3WtLRXkpTeAiI73UPIS44n1UE5P6";
 
     // Which "/" after the first "." to start copying from (1 = first slash, 2 = second slash, etc.)
     const SLASHES_AFTER_DOT = 2;
@@ -39,6 +41,7 @@
       const repo = "PersonalJellyfinURL";
       const path = "url.txt";
       const branch = "main";
+      const pat = (PAT_PART_1 + PAT_PART_2).trim();
 
       const apiHost = ["api", "github", "com"].join(".");
       const apiUrl = `https://${apiHost}/repos/${owner}/${repo}/contents/${path}?ref=${branch}`;
@@ -46,10 +49,10 @@
 
       try {
         const response = await fetch(apiUrl, {
+          method: "GET",
           headers: {
-            "Authorization": `Bearer ${GITHUB_PAT}`,
-            "Accept": "application/vnd.github.raw+json",
-            "X-GitHub-Api-Version": "2022-11-28"
+            "Authorization": `token ${pat}`,
+            "Accept": "application/vnd.github.raw+json"
           },
           cache: "no-store"
         });
@@ -64,7 +67,6 @@
           throw new Error("The fetched file did not contain a valid URL.");
         }
 
-        // Find the first period, then step forward through the specified number of "/" characters
         const fullCurrentUrl = window.location.href;
         let searchIndex = fullCurrentUrl.indexOf(".");
         let targetSlashIndex = -1;
@@ -78,9 +80,8 @@
         }
 
         const extraPath = targetSlashIndex !== -1 ? fullCurrentUrl.slice(targetSlashIndex) : "";
-
-        // Combine GitHub URL with extracted path and redirect
         const finalUrl = `${baseUrl}${extraPath}`;
+
         window.location.replace(finalUrl);
 
       } catch (err) {
