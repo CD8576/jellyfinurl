@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting...</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #101010;
+      color: #cccccc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="status">Redirecting...</div>
+
+  <script>
+    async function redirectToJellyfin() {
+      const owner = "CD8576";
+      const repo = "PersonalJellyfinURL";
+      const path = "url.txt";
+      const branch = "main";
+      // PASTE YOUR FINE-GRAINED GITHUB TOKEN BELOW
+      const pat = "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";
+
+      const apiHost = ["api", "github", "com"].join(".");
+      const apiUrl = `https://${apiHost}/repos/${owner}/${repo}/contents/${path}?ref=${branch}`;
+      const statusEl = document.getElementById("status");
+
+      try {
+        const response = await fetch(apiUrl, {
+          headers: {
+            "Authorization": `Bearer ${pat}`,
+            "Accept": "application/vnd.github.raw+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+        }
+
+        // Clean trailing slashes from the base URL fetched from GitHub
+        const baseUrl = (await response.text()).trim().replace(/\/+$/, "");
+
+        if (!baseUrl.startsWith("http")) {
+          throw new Error("The fetched file did not contain a valid URL.");
+        }
+
+        // Find the first period, then the next "/" after it, and grab everything from that "/" onward
+        const fullCurrentUrl = window.location.href;
+        const firstDotIndex = fullCurrentUrl.indexOf(".");
+        const firstSlashAfterDot = firstDotIndex !== -1 ? fullCurrentUrl.indexOf("/", firstDotIndex) : -1;
+        const extraPath = firstSlashAfterDot !== -1 ? fullCurrentUrl.slice(firstSlashAfterDot) : "";
+
+        // Combine GitHub URL with extracted path and redirect
+        const finalUrl = `${baseUrl}${extraPath}`;
+        window.location.replace(finalUrl);
+
+      } catch (err) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.textContent = err.message;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", redirectToJellyfin);
+  </script>
+</body>
+</html>
